@@ -52,7 +52,7 @@ Dog-Breed-Recommendation-Chatbot/
 
 1. **Clone/Extract the project**
 ```bash
-cd My-Dog-Recommandation
+cd Dog-Breed-Recommendation-Chatbot
 ```
 
 2. **Create and activate virtual environment**
