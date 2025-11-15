@@ -16,7 +16,7 @@ An intelligent web-based chatbot system that recommends dog breeds based on user
 ## 📁 Project Structure
 
 ```
-My-Dog-Recommandation/
+Dog-Breed-Recommendation-Chatbot/
 ├── app_flask.py                     # Flask REST API server
 ├── main.py                          # CLI entry point
 ├── requirements.txt                 # Python dependencies
