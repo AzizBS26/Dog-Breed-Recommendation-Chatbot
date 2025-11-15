@@ -1,0 +1,60 @@
+# Dog Breed Recommendation Chatbot Configuration
+
+# Data Sources
+data:
+  fci_url: "https://raw.githubusercontent.com/maartenvandenbroeck/Dog-Breeds-Dataset/master/FCI%20Breeds.csv"
+  traits_url: "https://raw.githubusercontent.com/AzizBS26/Dog-Breed-Image-Classification/main/breed_traits.csv"
+  local_traits_path: "./data/breed_traits.csv"
+  local_traits_desc_path: "./data/trait_description.csv"
+  breed_data_dir: "./dog_breed_data"
+
+# Selected Breeds for Recommendation
+selected_breeds:
+  - "Retrievers (Labrador)"
+  - "French Bulldogs"
+  - "Golden Retrievers"
+  - "German Shepherd Dogs"
+  - "Bulldogs"
+  - "Poodles"
+  - "Beagles"
+  - "Boxer"
+  - "Rottweilers"
+  - "Dachshunds"
+  - "Siberian Huskies"
+  - "Pembroke Welsh Corgis"
+  - "Chihuahuas"
+  - "Shih Tzu"
+  - "Pug"
+  - "Maltese"
+  - "Yorkshire Terriers"
+  - "Australian Shepherds"
+  - "Great Danes"
+  - "Cavalier King Charles Spaniels"
+
+# Image Generation
+images:
+  width: 224
+  height: 224
+  images_per_breed: 5
+
+# Model Settings
+model:
+  random_seed: 42
+  normalization_method: "minmax"  # minmax or standard
+
+# Recommendation Engine
+recommendations:
+  top_k: 3
+  similarity_metric: "cosine"
+
+# Logging
+logging:
+  level: "INFO"
+  log_file: "./logs/app.log"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+# Output
+output:
+  save_visualizations: true
+  visualization_dir: "./output"
+  dpi: 300

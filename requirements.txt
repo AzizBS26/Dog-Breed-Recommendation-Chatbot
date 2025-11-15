@@ -1,0 +1,30 @@
+# Core dependencies
+numpy>=1.24.0
+pandas>=2.0.0
+scikit-learn>=1.3.0
+
+# Image processing
+pillow>=10.0.0
+
+# Data visualization
+matplotlib>=3.7.0
+seaborn>=0.12.0
+
+# ML/DL frameworks
+tensorflow>=2.13.0
+keras>=2.13.0
+
+# NLP
+textblob>=0.17.0
+nltk>=3.8.0
+
+# Configuration
+pyyaml>=6.0
+
+# Utilities
+requests>=2.31.0
+tqdm>=4.66.0
+
+# Web interface (optional)
+flask>=2.3.0
+flask-cors>=4.0.0

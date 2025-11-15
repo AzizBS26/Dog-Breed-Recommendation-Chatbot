@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dog Breed Recommendation Chatbot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            padding: 0;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 300px 1fr 350px;
+            gap: 0;
+            margin: 0;
+            padding: 0;
+            border-radius: 0;
+        }
+
+        .sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .stats {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .stat-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .stat-label {
+            opacity: 0.85;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-weight: 700;
+        }
+
+        .preferences-box {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 14px;
+            border-radius: 12px;
+            flex: 1;
+            overflow-y: auto;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+
+        .pref-title {
+            font-weight: 700;
+            margin-bottom: 12px;
+            opacity: 0.85;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .pref-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            word-break: break-word;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .pref-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .btn-reset {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1.5px solid rgba(255, 255, 255, 0.4);
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-reset:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .chat-section {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            background: #ffffff;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 32px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .message.bot {
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .message-content {
+            padding: 11px 16px;
+            border-radius: 12px;
+            max-width: 70%;
+            word-wrap: break-word;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 16px 4px 16px 16px;
+        }
+
+        .message.bot .message-content {
+            background: #f0f0f0;
+            color: #333;
+            border-radius: 4px 16px 16px 16px;
+        }
+
+        .input-section {
+            padding: 16px 32px 24px 32px;
+            background: #ffffff;
+            display: flex;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .input-section input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 24px;
+            font-size: 14px;
+            background: #f3f4f6;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .input-section input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-section input::placeholder {
+            color: #9ca3af;
+        }
+
+        .btn-send {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 24px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            font-size: 14px;
+        }
+
+        .btn-send:hover {
+            opacity: 0.9;
+            transform: scale(1.05);
+        }
+
+        .btn-send:active {
+            transform: scale(0.95);
+        }
+
+        #recommendationsBox {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            background: #ffffff;
+            border-left: 1px solid #e5e7eb;
+        }
+
+        #recommendationsBox > div:first-child {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        #recommendationsList {
+            padding: 12px;
+            background: #fafafa;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .rec-item {
+            background: white;
+            padding: 11px;
+            border-radius: 10px;
+            font-size: 12px;
+            border-left: 3px solid #667eea;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            flex-shrink: 0;
+        }
+
+        .rec-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .rec-breed {
+            font-weight: 700;
+            flex: 1;
+            color: #111;
+            font-size: 12px;
+            line-height: 1.3;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .rec-breed:hover {
+            color: #667eea;
+            text-decoration: underline;
+        }
+
+        .rec-score {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .rec-image {
+            width: 100%;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 6px;
+            background: #e5e7eb;
+            cursor: pointer;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+
+        .rec-image:hover {
+            transform: scale(1.02);
+            filter: brightness(1.1);
+        }
+
+        /* Modal/Lightbox Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            max-width: 90vw;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            align-items: center;
+            animation: slideUp 0.3s ease;
+            position: relative;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-image {
+            max-width: 100%;
+            max-height: 80vh;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .modal-header {
+            color: white;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            font-size: 32px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease;
+        }
+
+        .modal-close:hover {
+            transform: scale(1.2);
+        }
+
+        .rec-image-placeholder {
+            width: 100%;
+            height: 110px;
+            background: linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #9ca3af;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr 350px;
+            }
+
+            .sidebar {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            #recommendationsBox {
+                display: none !important;
+            }
+
+            .messages {
+                padding: 16px 20px;
+            }
+
+            .input-section {
+                padding: 12px 16px 16px 16px;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+        }
+
+        .emoji {
+            font-size: 22px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="header">
+                <span class="emoji">🐕</span>
+                <h1>Chatbot</h1>
+            </div>
+
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-label">Total Breeds</span>
+                    <span class="stat-value" id="totalBreeds">-</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Traits Noted</span>
+                    <span class="stat-value" id="traitsCount">0</span>
+                </div>
+            </div>
+
+            <div class="preferences-box">
+                <div class="pref-title">Your Preferences</div>
+                <div id="preferencesList">
+                    <div class="pref-item">Tell me about yourself...</div>
+                </div>
+            </div>
+
+            <button class="btn-reset" onclick="resetPreferences()">Reset Preferences</button>
+        </div>
+
+        <!-- Chat Section (Middle) -->
+        <div class="chat-section">
+            <div class="chat-header">🐾 Dog Breed Recommendation Chatbot</div>
+            <div class="messages" id="messagesContainer"></div>
+            <div class="input-section">
+                <input 
+                    type="text" 
+                    id="messageInput" 
+                    placeholder="Tell me about your preferences..."
+                    onkeypress="if(event.key === 'Enter') sendMessage()"
+                >
+                <button class="btn-send" onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+
+        <!-- Recommendations Section (Right) -->
+        <div id="recommendationsBox">
+            <div>Top Recommendations</div>
+            <div id="recommendationsList"></div>
+        </div>
+    </div>
+
+    <!-- Image Modal/Lightbox -->
+    <div id="imageModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <div class="modal-header" id="modalBreedName"></div>
+            <img id="modalImage" class="modal-image" alt="">
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        let breedImages = {}; // Store images per breed for modal
+
+        // Initialize
+        window.addEventListener('load', () => {
+            loadBreeds();
+            addBotMessage("Hi there! 🐕 I'm here to help you find the perfect dog breed. Tell me about your lifestyle and preferences!");
+            
+            // Close modal when clicking outside
+            document.getElementById('imageModal').addEventListener('click', (e) => {
+                if (e.target.id === 'imageModal') {
+                    closeModal();
+                }
+            });
+            
+            // Close modal on Escape key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeModal();
+                }
+            });
+        });
+
+        function loadBreeds() {
+            fetch(`${API_BASE}/breeds`)
+                .then(r => r.json())
+                .then(data => {
+                    document.getElementById('totalBreeds').textContent = data.total || '-';
+                })
+                .catch(err => console.error('Error loading breeds:', err));
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            addUserMessage(message);
+            input.value = '';
+
+            if (message.toLowerCase() === 'recommend') {
+                getRecommendations();
+                return;
+            }
+
+            fetch(`${API_BASE}/chat`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: message })
+            })
+            .then(r => r.json())
+            .then(data => {
+                console.log('Chat response:', data);
+                addBotMessage(data.response);
+                updatePreferences();
+                if (data.preferences_count > 0) {
+                    addBotMessage("Type 'recommend' when you're ready to see my suggestions!");
+                }
+            })
+            .catch(err => {
+                console.error('Chat error:', err);
+                addBotMessage('Sorry, I encountered an error: ' + err.message);
+            });
+        }
+
+        function getRecommendations() {
+            console.log('Getting recommendations...');
+            fetch(`${API_BASE}/recommend`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ top_k: 3 })
+            })
+            .then(r => r.json())
+            .then(data => {
+                console.log('Recommend data:', data);
+                if (data.recommendations && data.recommendations.length > 0) {
+                    addBotMessage("Here are my top recommendations for you! ✨");
+                    displayRecommendations(data.recommendations);
+                } else {
+                    addBotMessage("Please tell me more about your preferences first!");
+                }
+            })
+            .catch(err => {
+                console.error('Recommendation error:', err);
+                addBotMessage('Error getting recommendations: ' + err.message);
+            });
+        }
+
+        function displayRecommendations(recs) {
+            console.log('Displaying recommendations:', recs);
+            const box = document.getElementById('recommendationsBox');
+            const list = document.getElementById('recommendationsList');
+            list.innerHTML = '';
+            breedImages = {}; // Clear previous breed images
+
+            if (!recs || recs.length === 0) {
+                list.innerHTML = '<div style="padding: 16px; text-align: center; color: #9ca3af; font-size: 12px;">No recommendations available</div>';
+                box.style.display = 'flex';
+                return;
+            }
+
+            recs.forEach((rec, index) => {
+                console.log(`Creating recommendation card for: ${rec.breed}`);
+                const item = document.createElement('div');
+                item.className = 'rec-item';
+                
+                const header = document.createElement('div');
+                header.className = 'rec-item-header';
+                const breedSpan = document.createElement('span');
+                breedSpan.className = 'rec-breed';
+                breedSpan.textContent = `#${index + 1}. ${rec.breed}`;
+                breedSpan.style.cursor = 'pointer';
+                breedSpan.onclick = () => {
+                    if (breedImages[rec.breed]) {
+                        openModal(breedImages[rec.breed], rec.breed);
+                    }
+                };
+                
+                const scoreSpan = document.createElement('span');
+                scoreSpan.className = 'rec-score';
+                scoreSpan.textContent = `${rec.match_percentage}%`;
+                
+                header.appendChild(breedSpan);
+                header.appendChild(scoreSpan);
+                item.appendChild(header);
+                
+                const imagePlaceholder = document.createElement('div');
+                imagePlaceholder.className = 'rec-image-placeholder';
+                imagePlaceholder.textContent = 'Loading image...';
+                item.appendChild(imagePlaceholder);
+                
+                list.appendChild(item);
+                
+                loadBreedImage(rec.breed, imagePlaceholder, (img) => {
+                    // Store image for this breed
+                    breedImages[rec.breed] = img.src;
+                    img.onclick = () => openModal(img.src, rec.breed);
+                });
+            });
+
+            box.style.display = 'flex';
+            console.log('Recommendations box displayed');
+        }
+
+        function loadBreedImage(breedName, placeholder, onImageLoaded) {
+            console.log(`Loading image for: ${breedName}`);
+            
+            Promise.race([
+                fetch(`/api/breed/${encodeURIComponent(breedName)}`),
+                new Promise((_, reject) => setTimeout(() => reject(new Error('Image fetch timeout')), 3000))
+            ])
+            .then(r => {
+                if (!r.ok) throw new Error(`Server returned status ${r.status}`);
+                return r.json();
+            })
+            .then(data => {
+                console.log(`✓ Got breed data for ${breedName}:`, data);
+                
+                if (data.image_urls && data.image_urls.length > 0) {
+                    tryLoadImage(data.image_urls, 0, placeholder, breedName, onImageLoaded);
+                } else {
+                    console.warn(`⚠ No image URLs found for ${breedName}`);
+                    placeholder.textContent = 'No images available';
+                }
+            })
+            .catch(error => {
+                console.error(`✗ Error loading breed data for ${breedName}:`, error.message, error);
+                placeholder.textContent = 'Image unavailable';
+            });
+        }
+
+        function tryLoadImage(urls, index, placeholder, breedName, onImageLoaded) {
+            if (index >= urls.length) {
+                console.error(`✗ All ${urls.length} image URLs failed for ${breedName}`);
+                placeholder.textContent = 'Image not found';
+                return;
+            }
+
+            const img = new Image();
+            const url = urls[index];
+            console.log(`Trying image URL ${index + 1}/${urls.length} for ${breedName}: ${url}`);
+            
+            img.onload = () => {
+                console.log(`✓ Image loaded successfully for ${breedName}: ${url}`);
+                img.className = 'rec-image';
+                img.alt = breedName;
+                if (placeholder.parentNode) {
+                    placeholder.replaceWith(img);
+                }
+                // Call the callback with the image element
+                if (onImageLoaded) {
+                    onImageLoaded(img);
+                }
+            };
+            
+            img.onerror = () => {
+                console.warn(`⚠ Image URL ${index + 1} failed for ${breedName}, trying next...`);
+                tryLoadImage(urls, index + 1, placeholder, breedName, onImageLoaded);
+            };
+            
+            img.src = url;
+        }
+
+        function updatePreferences() {
+            fetch(`${API_BASE}/preferences`)
+                .then(r => r.json())
+                .then(data => {
+                    const prefs = data.preferences;
+                    const count = Object.keys(prefs).length;
+                    document.getElementById('traitsCount').textContent = count;
+
+                    const list = document.getElementById('preferencesList');
+                    list.innerHTML = '';
+
+                    if (count === 0) {
+                        list.innerHTML = '<div class="pref-item">Tell me about yourself...</div>';
+                    } else {
+                        Object.entries(prefs).forEach(([key, value]) => {
+                            const item = document.createElement('div');
+                            item.className = 'pref-item';
+                            item.textContent = `${key}: ${value}/5`;
+                            list.appendChild(item);
+                        });
+                    }
+                })
+                .catch(err => console.error('Error updating preferences:', err));
+        }
+
+        function resetPreferences() {
+            fetch(`${API_BASE}/reset`, { method: 'POST' })
+                .then(() => {
+                    addBotMessage("✨ Preferences reset! Let's start fresh. Tell me about yourself.");
+                    updatePreferences();
+                    document.getElementById('recommendationsBox').style.display = 'none';
+                })
+                .catch(err => {
+                    console.error('Reset error:', err);
+                    addBotMessage('Error: ' + err.message);
+                });
+        }
+
+        function addUserMessage(text) {
+            const container = document.getElementById('messagesContainer');
+            const msg = document.createElement('div');
+            msg.className = 'message user';
+            msg.innerHTML = `<div class="message-content">${escapeHtml(text)}</div>`;
+            container.appendChild(msg);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function addBotMessage(text) {
+            const container = document.getElementById('messagesContainer');
+            const msg = document.createElement('div');
+            msg.className = 'message bot';
+            msg.innerHTML = `<div class="message-content">${escapeHtml(text)}</div>`;
+            container.appendChild(msg);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function openModal(imageSrc, breedName) {
+            console.log(`Opening modal for ${breedName}`);
+            document.getElementById('modalBreedName').textContent = breedName;
+            document.getElementById('modalImage').src = imageSrc;
+            document.getElementById('imageModal').classList.add('show');
+            document.body.style.overflow = 'hidden'; // Prevent scrolling
+        }
+
+        function closeModal() {
+            console.log('Closing modal');
+            document.getElementById('imageModal').classList.remove('show');
+            document.body.style.overflow = 'auto'; // Re-enable scrolling
+        }
+    </script>
+</body>
+</html>
